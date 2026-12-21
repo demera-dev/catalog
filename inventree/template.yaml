@@ -1,0 +1,28 @@
+$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+name: InvenTree
+description: Keeps track of parts and stock - where things are, how many you have, what to reorder, suppliers, purchase orders and builds.
+category: Business
+tags: [inventory, stock, parts, warehouse, purchasing, suppliers, bill of materials, manufacturing]
+icon: icon.svg
+website: https://inventree.org
+docs: https://docs.inventree.org
+backup:
+  # Its database in pg_dump's own format: pg_restore refuses an export that was cut off.
+  db:
+    export:
+      run: exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc
+    import:
+      # Restored beside it, then swapped in: an import that fails part-way leaves the database as it was.
+      run: |
+        set -e
+        export PGOPTIONS="-c client_min_messages=warning"
+        u="$POSTGRES_USER" db="$POSTGRES_DB" new="$POSTGRES_DB"_import
+        q() { psql -U "$u" -d template1 -v ON_ERROR_STOP=1 -qc "$1"; }
+        q "drop database if exists \"$new\""
+        q "create database \"$new\" owner \"$u\""
+        if ! pg_restore -U "$u" -d "$new" --exit-on-error --single-transaction; then
+          q "drop database \"$new\""
+          exit 1
+        fi
+        q "drop database if exists \"$db\" with (force)"
+        q "alter database \"$new\" rename to \"$db\""

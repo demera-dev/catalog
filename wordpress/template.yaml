@@ -1,0 +1,37 @@
+$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+name: WordPress
+description: Build a website or blog with themes and plugins, and edit its pages yourself in the browser.
+category: Websites
+tags: [website, blog, cms, pages, online shop, woocommerce, landing page]
+icon: icon.svg
+website: https://wordpress.org
+docs: https://wordpress.org/documentation/
+backup:
+  # Its database as SQL, in one consistent read, with an end mark the import checks.
+  db:
+    export:
+      run: |
+        set -e
+        export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"
+        mariadb-dump -uroot --single-transaction "$MARIADB_DATABASE"
+        echo "select 'demera-export-complete';"
+    import:
+      # Loaded into a database beside it and swapped in only once the end mark is seen (one RENAME
+      # TABLE, which is atomic): a cut-off or failing import leaves the database as it was.
+      run: |
+        set -e
+        export MYSQL_PWD="$MARIADB_ROOT_PASSWORD"
+        db="$MARIADB_DATABASE" new="${MARIADB_DATABASE}_import" old="${MARIADB_DATABASE}_replaced"
+        q() { mariadb -uroot -N -e "$1"; }
+        q "drop database if exists \`$new\`; create database \`$new\`"
+        if ! out=$(mariadb -uroot -N "$new"); then q "drop database \`$new\`"; exit 1; fi
+        case "$out" in
+          *demera-export-complete) ;;
+          *) q "drop database \`$new\`"; echo "The export ended early: nothing was put back." >&2; exit 1 ;;
+        esac
+        moves() { q "set session group_concat_max_len = 1048576; select group_concat(concat('\`$1\`.\`', table_name, '\` to \`$2\`.\`', table_name, '\`') separator ', ') from information_schema.tables where table_schema = '$1'"; }
+        q "drop database if exists \`$old\`; create database \`$old\`; create database if not exists \`$db\`"
+        away=$(moves "$db" "$old") in=$(moves "$new" "$db")
+        all=$(printf '%s\n%s\n' "$away" "$in" | grep -v -x -e NULL -e '' | paste -sd, -)
+        if [ -n "$all" ]; then q "rename table $all"; fi
+        q "drop database \`$old\`; drop database \`$new\`"

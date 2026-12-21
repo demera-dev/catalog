@@ -1,0 +1,33 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.37.5
+    # Vaultwarden reads its mail settings only when they are set: empty ones
+    # (email not set up) are left out, then the image's own start.
+    command:
+      - sh
+      - -c
+      - >-
+        if [ -z "$$SMTP_HOST" ]; then unset SMTP_HOST SMTP_FROM SMTP_PORT
+        SMTP_SECURITY SMTP_USERNAME SMTP_PASSWORD; fi;
+        if [ -z "$$SMTP_USERNAME" ]; then unset SMTP_USERNAME SMTP_PASSWORD; fi;
+        exec /start.sh
+    environment:
+      DOMAIN: ${APP_URL}
+      ADMIN_TOKEN: ${ADMIN_TOKEN}
+      SIGNUPS_ALLOWED: ${SIGNUPS_ALLOWED}
+      # With email: new accounts confirm their address, and invitations are sent.
+      SIGNUPS_VERIFY: ${MAIL_ENABLED}
+      INVITATIONS_ALLOWED: "true"
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_FROM: ${MAIL_FROM}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_SECURITY: ${SMTP_SECURITY}
+      SMTP_USERNAME: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+    ports: ["80:80"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:80/alive"]
+    volumes: [vw-data:/data]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 256M } } }
+volumes:
+  vw-data: {}

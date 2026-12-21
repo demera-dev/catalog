@@ -1,0 +1,89 @@
+services:
+  nextcloud:
+    image: nextcloud:35.0.3-apache
+    # At each start, before Apache: the names it answers to are set again (the
+    # image sets them only when it first installs), so they follow it being made
+    # public or private, and background jobs run every 5 minutes by cron (the
+    # image's own crontab, its recommended way), started beside Apache.
+    command:
+      - sh
+      - -c
+      - |
+        cat > /docker-entrypoint-hooks.d/before-starting/demera-settings.sh <<'SH'
+        #!/bin/sh
+        set -e
+        php /var/www/html/occ config:system:delete trusted_domains
+        i=0
+        for d in localhost $$NEXTCLOUD_TRUSTED_DOMAINS; do
+          php /var/www/html/occ config:system:set trusted_domains "$$i" --value="$$d" >/dev/null
+          i=$$((i + 1))
+        done
+        php /var/www/html/occ background:cron
+        php /var/www/html/occ config:system:set maintenance_window_start --type=integer --value=1 >/dev/null
+        if [ -n "$$DEFAULT_PHONE_REGION" ]; then
+          php /var/www/html/occ config:system:set default_phone_region --value="$$DEFAULT_PHONE_REGION" >/dev/null
+        fi
+        SH
+        chmod 755 /docker-entrypoint-hooks.d/before-starting/demera-settings.sh
+        busybox crond -L /dev/stdout
+        exec /entrypoint.sh apache2-foreground
+    environment:
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # Its public name (when public) and its name inside the environment.
+      NEXTCLOUD_TRUSTED_DOMAINS: ${TRUSTED_DOMAINS}
+      OVERWRITEPROTOCOL: https
+      OVERWRITECLIURL: ${APP_URL}
+      DEFAULT_PHONE_REGION: ${DEFAULT_PHONE_REGION}
+      POSTGRES_HOST: db:5432
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      # Redis: file locking and the cache shared by its processes.
+      REDIS_HOST: cache
+      REDIS_HOST_PORT: "6379"
+      REDIS_HOST_PASSWORD: ${CACHE_PASSWORD}
+      PHP_MEMORY_LIMIT: 512M
+      PHP_UPLOAD_LIMIT: 1G
+      # Email (empty: not set up; Nextcloud's settings can set it later).
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_SECURE: ${SMTP_SECURE}
+      SMTP_NAME: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS}
+      MAIL_DOMAIN: ${MAIL_DOMAIN}
+    ports: ["80:80"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:80/status.php"]
+    volumes: [nextcloud-data:/var/www/html]
+    deploy: { resources: { limits: { cpus: "1", memory: 2G } } }
+    depends_on: [db, cache]
+  db:
+    image: postgres:17.9-alpine
+    environment:
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: nextcloud
+      PGDATA: /var/lib/postgresql/data/pgdata
+    expose: ["5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
+  cache:
+    image: redis:8.12.0-alpine
+    # The password comes from the variable, not the command line. A cache only:
+    # nothing is kept on disk.
+    command:
+      [
+        sh,
+        -c,
+        'exec docker-entrypoint.sh redis-server --requirepass "$$REDIS_PASSWORD" --save "" --appendonly no
+        --maxmemory 192mb --maxmemory-policy allkeys-lru',
+      ]
+    environment:
+      REDIS_PASSWORD: ${CACHE_PASSWORD}
+    expose: ["6379"]
+    deploy: { resources: { limits: { cpus: "0.25", memory: 256M } } }
+volumes:
+  nextcloud-data: {}
+  db-data: {}

@@ -1,0 +1,29 @@
+services:
+  minecraft:
+    image: itzg/minecraft-server:2026.12.0-java25
+    environment:
+      EULA: ${EULA}
+      TYPE: VANILLA
+      VERSION: ${VERSION}
+      ONLINE_MODE: ${ONLINE_MODE}
+      MOTD: ${MOTD}
+      MODE: ${MODE}
+      DIFFICULTY: ${DIFFICULTY}
+      MAX_PLAYERS: ${MAX_PLAYERS}
+      # Players who may use server commands, and (when listed) the only ones who may join.
+      OPS: ${OPS}
+      ENABLE_WHITELIST: ${ALLOW_LIST_ON}
+      ENFORCE_WHITELIST: ${ALLOW_LIST_ON}
+      WHITELIST: ${ALLOW_LIST}
+      # The game's heap; the rest of the 2 GB is for Java itself.
+      MEMORY: 1536M
+    # Minecraft's own protocol on TCP, not a website: reached on its own port.
+    ports:
+      - target: 25565
+        published: "25565"
+        protocol: tcp
+        app_protocol: minecraft
+    volumes: [world:/data]
+    deploy: { resources: { limits: { cpus: "2", memory: 2G } } }
+volumes:
+  world: {}

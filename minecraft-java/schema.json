@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "motd": {
+      "type": "string",
+      "title": "Server name",
+      "description": "What players see in their server list.",
+      "default": "A Minecraft server",
+      "maxLength": 59
+    },
+    "mode": {
+      "type": "string",
+      "title": "Game mode",
+      "default": "survival",
+      "oneOf": [
+        {
+          "const": "survival",
+          "title": "Survival"
+        },
+        {
+          "const": "creative",
+          "title": "Creative"
+        },
+        {
+          "const": "adventure",
+          "title": "Adventure"
+        }
+      ]
+    },
+    "difficulty": {
+      "type": "string",
+      "title": "Difficulty",
+      "default": "easy",
+      "oneOf": [
+        {
+          "const": "peaceful",
+          "title": "Peaceful"
+        },
+        {
+          "const": "easy",
+          "title": "Easy"
+        },
+        {
+          "const": "normal",
+          "title": "Normal"
+        },
+        {
+          "const": "hard",
+          "title": "Hard"
+        }
+      ]
+    },
+    "maxPlayers": {
+      "type": "integer",
+      "title": "Most players at once",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 50
+    },
+    "version": {
+      "type": "string",
+      "title": "Minecraft version",
+      "description": "The version players' games must run: the newest, or one such as 1.21.11 or 26.1.",
+      "default": "LATEST",
+      "pattern": "^(LATEST|[0-9]+\\.[0-9]+(\\.[0-9]+)?)$",
+      "examples": ["LATEST", "26.1", "1.21.11"]
+    },
+    "onlineMode": {
+      "type": "boolean",
+      "title": "Check players' accounts",
+      "description": "Only people with a Minecraft account join, each under their own name. Turn it off only for a private network or a test: anyone could then join as anyone.",
+      "default": true
+    },
+    "ops": {
+      "type": "string",
+      "title": "Admins",
+      "description": "Player names, separated by commas: they may use server commands. Names are 3 to 16 letters, digits or underscores.",
+      "pattern": "^\\s*[A-Za-z0-9_]{3,16}(\\s*,\\s*[A-Za-z0-9_]{3,16})*\\s*$",
+      "maxLength": 1000,
+      "examples": ["Steve, Alex"]
+    },
+    "allowList": {
+      "type": "string",
+      "title": "Only these players can join",
+      "description": "Player names, separated by commas. Leave it empty to let anyone with the address join. Names are 3 to 16 letters, digits or underscores.",
+      "pattern": "^\\s*[A-Za-z0-9_]{3,16}(\\s*,\\s*[A-Za-z0-9_]{3,16})*\\s*$",
+      "maxLength": 4000,
+      "examples": ["Steve, Alex"]
+    },
+    "eula": {
+      "type": "boolean",
+      "title": "I accept the Minecraft EULA",
+      "description": "Running a server needs it: minecraft.net/eula.",
+      "const": true,
+      "default": false
+    }
+  },
+  "required": ["mode", "difficulty", "maxPlayers", "version", "onlineMode", "eula"]
+}

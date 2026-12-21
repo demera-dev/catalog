@@ -1,0 +1,8 @@
+$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+name: Vaultwarden
+description: A password manager for you, your family or your team. Works with the Bitwarden apps and browser extensions.
+category: Security
+tags: [password manager, passwords, bitwarden, 1password, lastpass, vault, secrets]
+icon: icon.svg
+website: https://github.com/dani-garcia/vaultwarden
+docs: https://github.com/dani-garcia/vaultwarden/wiki

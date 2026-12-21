@@ -1,0 +1,35 @@
+services:
+  mattermost:
+    image: mattermost/mattermost-team-edition:12.1.0
+    environment:
+      MM_SQLSETTINGS_DRIVERNAME: postgres
+      MM_SQLSETTINGS_DATASOURCE: postgres://mmuser:${DB_PASSWORD}@db:5432/mattermost?sslmode=disable&connect_timeout=10
+      MM_SERVICESETTINGS_SITEURL: ${APP_URL}
+      MM_SERVICESETTINGS_LISTENADDRESS: ":8065"
+      MM_BLEVESETTINGS_INDEXDIR: /mattermost/data/bleve-indexes
+      # Logs go to the console (the service's logs), not to files on the temporary disk.
+      MM_LOGSETTINGS_ENABLEFILE: "false"
+    ports: ["8065:8065"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8065/api/v4/system/ping"]
+    volumes:
+      - mm-data:/mattermost/data
+      - mm-plugins:/mattermost/plugins
+      - mm-client-plugins:/mattermost/client/plugins
+    deploy: { resources: { limits: { cpus: "1", memory: 2G } } }
+    depends_on: [db]
+  db:
+    image: postgres:17.9-alpine
+    environment:
+      POSTGRES_USER: mmuser
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: mattermost
+      PGDATA: /var/lib/postgresql/data/pgdata
+    expose: ["5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
+volumes:
+  mm-data: {}
+  mm-plugins: {}
+  mm-client-plugins: {}
+  db-data: {}

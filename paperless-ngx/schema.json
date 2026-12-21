@@ -1,0 +1,138 @@
+{
+  "type": "object",
+  "required": ["adminEmail", "ocrLanguage", "timeZone"],
+  "properties": {
+    "adminEmail": {
+      "type": "string",
+      "title": "Your email",
+      "format": "email",
+      "maxLength": 254
+    },
+    "ocrLanguage": {
+      "type": "string",
+      "title": "Language of your documents",
+      "description": "Paperless reads scans in this language.",
+      "default": "eng",
+      "oneOf": [
+        {
+          "const": "eng",
+          "title": "English"
+        },
+        {
+          "const": "deu",
+          "title": "German"
+        },
+        {
+          "const": "fra",
+          "title": "French"
+        },
+        {
+          "const": "ita",
+          "title": "Italian"
+        },
+        {
+          "const": "spa",
+          "title": "Spanish"
+        },
+        {
+          "const": "deu+eng",
+          "title": "German and English"
+        },
+        {
+          "const": "fra+eng",
+          "title": "French and English"
+        },
+        {
+          "const": "spa+eng",
+          "title": "Spanish and English"
+        }
+      ]
+    },
+    "timeZone": {
+      "type": "string",
+      "title": "Time zone",
+      "description": "For document dates and schedules, like Europe/Berlin or America/New_York.",
+      "default": "UTC",
+      "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$",
+      "maxLength": 64,
+      "examples": ["Europe/Berlin"]
+    },
+    "officeDocuments": {
+      "type": "boolean",
+      "title": "Office documents and emails",
+      "description": "Also reads Word, Excel, PowerPoint and LibreOffice files and emails (.eml). Runs two more services, about 1 GB of memory more.",
+      "default": false
+    },
+    "email": {
+      "type": "boolean",
+      "title": "Send email",
+      "description": "For sending documents by email and password resets. Needs an SMTP server: your email provider's or a sending service's.",
+      "default": false
+    }
+  },
+  "if": {
+    "required": ["email"],
+    "properties": {
+      "email": {
+        "const": true
+      }
+    }
+  },
+  "then": {
+    "required": ["smtpHost", "smtpPort", "smtpSecurity", "fromAddress"],
+    "properties": {
+      "smtpHost": {
+        "type": "string",
+        "title": "SMTP server",
+        "format": "hostname",
+        "maxLength": 253,
+        "examples": ["smtp.example.com"]
+      },
+      "smtpPort": {
+        "type": "integer",
+        "title": "Port",
+        "default": 587,
+        "minimum": 1,
+        "maximum": 65535
+      },
+      "smtpSecurity": {
+        "type": "string",
+        "title": "Encryption",
+        "default": "starttls",
+        "oneOf": [
+          {
+            "const": "starttls",
+            "title": "STARTTLS (usually port 587)"
+          },
+          {
+            "const": "tls",
+            "title": "TLS (usually port 465)"
+          },
+          {
+            "const": "none",
+            "title": "None (a server on a private network)"
+          }
+        ]
+      },
+      "smtpUser": {
+        "type": "string",
+        "title": "User name",
+        "description": "Leave it empty if the server needs no sign-in.",
+        "maxLength": 254
+      },
+      "smtpPassword": {
+        "type": "string",
+        "title": "Password",
+        "writeOnly": true,
+        "maxLength": 1024
+      },
+      "fromAddress": {
+        "type": "string",
+        "title": "Send from",
+        "format": "email",
+        "maxLength": 254,
+        "examples": ["app@example.com"]
+      }
+    }
+  }
+}

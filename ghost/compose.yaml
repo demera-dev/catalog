@@ -1,0 +1,63 @@
+services:
+  ghost:
+    image: ghost:6.79.0
+    # Ghost reads its mail settings only when they are set: empty ones (email
+    # not set up) are left out. before-start.js waits for the database and
+    # releases a migration lock an interrupted start left; then the image's
+    # own start.
+    command:
+      - sh
+      - -c
+      - >-
+        if [ -z "$$mail__options__host" ]; then unset mail__transport
+        mail__options__host mail__options__port mail__options__secure
+        mail__options__auth__user mail__options__auth__pass mail__from; fi;
+        if [ -z "$$mail__options__auth__user" ]; then unset
+        mail__options__auth__user mail__options__auth__pass; fi;
+        node /usr/local/lib/demera/before-start.js &&
+        exec docker-entrypoint.sh node current/index.js
+    configs:
+      - source: before_start
+        target: /usr/local/lib/demera/before-start.js
+    environment:
+      url: ${APP_URL}
+      database__client: mysql
+      database__connection__host: db
+      database__connection__port: "3306"
+      database__connection__user: ghost
+      database__connection__password: ${DB_PASSWORD}
+      database__connection__database: ghost
+      # Signing in from a new device asks for a code by email: on only once email is set up.
+      security__staffDeviceVerification: ${STAFF_DEVICE_VERIFICATION}
+      mail__transport: SMTP
+      mail__options__host: ${SMTP_HOST}
+      mail__options__port: ${SMTP_PORT}
+      mail__options__secure: ${SMTP_SECURE}
+      mail__options__auth__user: ${SMTP_USER}
+      mail__options__auth__pass: ${SMTP_PASSWORD}
+      mail__from: ${MAIL_FROM}
+      server__host: 0.0.0.0
+    ports: ["2368:2368"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:2368/"]
+    volumes: [ghost-content:/var/lib/ghost/content]
+    deploy: { resources: { limits: { cpus: "1", memory: 1G } } }
+    depends_on: [db]
+  db:
+    image: mysql:8.4.9
+    # The data lives in a folder of the volume (a new volume isn't always empty).
+    command: [mysqld, --datadir=/var/lib/mysql/data]
+    environment:
+      MYSQL_DATABASE: ghost
+      MYSQL_USER: ghost
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    expose: ["3306"]
+    volumes: [db-data:/var/lib/mysql]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 1G } } }
+volumes:
+  ghost-content: {}
+  db-data: {}
+configs:
+  before_start:
+    file: ./before-start.js

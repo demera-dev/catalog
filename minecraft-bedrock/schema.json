@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "serverName": {
+      "type": "string",
+      "title": "Server name",
+      "description": "What players see in their server list.",
+      "default": "A Minecraft server",
+      "maxLength": 59
+    },
+    "mode": {
+      "type": "string",
+      "title": "Game mode",
+      "default": "survival",
+      "oneOf": [
+        {
+          "const": "survival",
+          "title": "Survival"
+        },
+        {
+          "const": "creative",
+          "title": "Creative"
+        },
+        {
+          "const": "adventure",
+          "title": "Adventure"
+        }
+      ]
+    },
+    "difficulty": {
+      "type": "string",
+      "title": "Difficulty",
+      "default": "easy",
+      "oneOf": [
+        {
+          "const": "peaceful",
+          "title": "Peaceful"
+        },
+        {
+          "const": "easy",
+          "title": "Easy"
+        },
+        {
+          "const": "normal",
+          "title": "Normal"
+        },
+        {
+          "const": "hard",
+          "title": "Hard"
+        }
+      ]
+    },
+    "maxPlayers": {
+      "type": "integer",
+      "title": "Most players at once",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 50
+    },
+    "eula": {
+      "type": "boolean",
+      "title": "I accept the Minecraft EULA",
+      "description": "Running a server needs it: minecraft.net/eula.",
+      "const": true,
+      "default": false
+    }
+  },
+  "required": ["mode", "difficulty", "maxPlayers", "eula"]
+}

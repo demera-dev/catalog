@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "required": ["database"],
+  "properties": {
+    "database": {
+      "type": "string",
+      "title": "Database",
+      "description": "Where it keeps monitors and their history. Chosen once, when it first starts.",
+      "default": "mariadb",
+      "oneOf": [
+        { "const": "mariadb", "title": "MariaDB (recommended: many monitors, long histories)" },
+        { "const": "sqlite", "title": "SQLite (a file, nothing more to run: a few monitors)" }
+      ]
+    }
+  }
+}

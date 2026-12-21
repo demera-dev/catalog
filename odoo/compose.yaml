@@ -1,0 +1,36 @@
+services:
+  odoo:
+    image: odoo:19.0-20261123
+    # A config file with the master password, written at each start; the
+    # database settings are given on the command line.
+    command:
+      - sh
+      - -c
+      - >-
+        printf '[options]\naddons_path = /mnt/extra-addons\ndata_dir =
+        /var/lib/odoo\nproxy_mode = True\nhttp_interface = 0.0.0.0\nadmin_passwd
+        = %s\n' "$$MASTER_PASSWORD" > /tmp/odoo.conf && exec odoo -c
+        /tmp/odoo.conf --db_host=db --db_port=5432 --db_user=odoo
+        --db_password="$$PASSWORD"
+    environment:
+      PASSWORD: ${DB_PASSWORD}
+      MASTER_PASSWORD: ${MASTER_PASSWORD}
+    ports: ["8069:8069"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8069/web/health"]
+    volumes: [odoo-data:/var/lib/odoo]
+    deploy: { resources: { limits: { cpus: "1", memory: 2G } } }
+    depends_on: [db]
+  db:
+    image: postgres:17.9-alpine
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: postgres
+      PGDATA: /var/lib/postgresql/data/pgdata
+    expose: ["5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
+volumes:
+  odoo-data: {}
+  db-data: {}
