@@ -1,0 +1,20 @@
+$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+name: Postgres
+description: A reliable database for your own apps and services. Other services in the same environment connect to it; it isn't reachable from the internet.
+category: Databases
+tags: [database, postgresql, sql, relational database]
+icon: icon.svg
+website: https://www.postgresql.org
+docs: https://www.postgresql.org/docs/
+backup:
+  postgres:
+    export:
+      run: [pg_dumpall, -U, postgres]
+    import:
+      run: |
+        set -e
+        psql -U postgres -d template1 -Atc "select datname from pg_database where not datistemplate" | while IFS= read -r db; do
+          psql -U postgres -d template1 -qc "drop database \"$db\" with (force)"
+        done
+        psql -U postgres -d template1 -qc "create database postgres"
+        exec psql -U postgres -d template1 -q

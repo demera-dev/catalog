@@ -1,0 +1,10 @@
+$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+name: Minecraft (Bedrock)
+description: Your own Minecraft server for the Bedrock edition (phones, tablets, consoles and Windows). Players join it by its address.
+category: Games
+tags: [minecraft, game server, bedrock edition, multiplayer, pocket edition, survival, creative]
+icon: icon.png
+website: https://github.com/itzg/docker-minecraft-bedrock-server
+docs: https://learn.microsoft.com/en-us/minecraft/creator/documents/bedrockserver/getting-started
+volumes:
+  world: { size: 5GB }

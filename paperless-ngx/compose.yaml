@@ -1,0 +1,89 @@
+services:
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1
+    environment:
+      PAPERLESS_URL: ${APP_URL}
+      # Its public name, its name inside the environment, and localhost.
+      PAPERLESS_ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      PAPERLESS_BIND_ADDR: 0.0.0.0
+      # Its own folders under /usr can't be volumes here: data and documents live in /paperless.
+      PAPERLESS_DATA_DIR: /paperless/data
+      PAPERLESS_MEDIA_ROOT: /paperless/media
+      PAPERLESS_SECRET_KEY: ${SECRET_KEY}
+      PAPERLESS_ADMIN_USER: admin
+      PAPERLESS_ADMIN_MAIL: ${ADMIN_EMAIL}
+      PAPERLESS_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBPORT: "5432"
+      PAPERLESS_DBNAME: paperless
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_DBPASS: ${DB_PASSWORD}
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_OCR_LANGUAGE: ${OCR_LANGUAGE}
+      PAPERLESS_TIME_ZONE: ${TIME_ZONE}
+      # Office documents and emails (.docx, .xlsx, .odt, .eml), with Tika and
+      # Gotenberg, when chosen.
+      PAPERLESS_TIKA_ENABLED: ${OFFICE_DOCUMENTS}
+      PAPERLESS_TIKA_ENDPOINT: http://tika:9998
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
+      # Email (empty: not set up): sending documents and password resets.
+      PAPERLESS_EMAIL_HOST: ${SMTP_HOST}
+      PAPERLESS_EMAIL_PORT: ${SMTP_PORT}
+      PAPERLESS_EMAIL_USE_TLS: ${SMTP_STARTTLS}
+      PAPERLESS_EMAIL_USE_SSL: ${SMTP_TLS}
+      PAPERLESS_EMAIL_HOST_USER: ${SMTP_USER}
+      PAPERLESS_EMAIL_HOST_PASSWORD: ${SMTP_PASSWORD}
+      PAPERLESS_EMAIL_FROM: ${MAIL_FROM}
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/"]
+    volumes:
+      - paperless-data:/paperless/data
+      - paperless-media:/paperless/media
+    deploy: { resources: { limits: { cpus: "2", memory: 3G } } }
+    depends_on:
+      db: { condition: service_started }
+      broker: { condition: service_started }
+      gotenberg: { condition: service_started, required: false }
+      tika: { condition: service_started, required: false }
+  db:
+    image: postgres:17.9-alpine
+    environment:
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: paperless
+      PGDATA: /var/lib/postgresql/data/pgdata
+    expose: ["5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
+  broker:
+    image: redis:8.12.0-alpine
+    command: redis-server --appendonly yes
+    # Stays root inside its sandbox (see the Redis template: a new volume holds lost+found).
+    environment: { SKIP_DROP_PRIVS: "1" }
+    expose: ["6379"]
+    volumes: [broker-data:/data]
+    deploy: { resources: { limits: { cpus: "0.25", memory: 256M } } }
+  # Turns office documents and emails into PDFs (Paperless's own settings: no
+  # JavaScript, and only its own temporary files).
+  gotenberg:
+    image: gotenberg/gotenberg:8.40.0
+    profiles: [office]
+    command:
+      - gotenberg
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=^file:///tmp/.*
+    expose: ["3000"]
+    deploy: { resources: { limits: { cpus: "1", memory: 1G } } }
+  # Reads the text of office documents.
+  tika:
+    image: apache/tika:3.4.0.0
+    profiles: [office]
+    expose: ["9998"]
+    deploy: { resources: { limits: { cpus: "1", memory: 1G } } }
+volumes:
+  paperless-data: {}
+  paperless-media: {}
+  db-data: {}
+  broker-data: {}

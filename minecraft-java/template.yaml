@@ -1,0 +1,10 @@
+$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+name: Minecraft (Java)
+description: Your own Minecraft server for the Java edition, for friends, family or a class. Players join it by its address.
+category: Games
+tags: [minecraft, game server, java edition, multiplayer, survival, creative]
+icon: icon.png
+website: https://github.com/itzg/docker-minecraft-server
+docs: https://docker-minecraft-server.readthedocs.io
+volumes:
+  world: { size: 10GB }

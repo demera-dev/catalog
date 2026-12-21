@@ -1,0 +1,104 @@
+x-inventree-env: &inventree-env
+  INVENTREE_SITE_URL: ${APP_URL}
+  # Its public name, its name inside the environment, and localhost.
+  INVENTREE_ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+  INVENTREE_USE_X_FORWARDED_HOST: "True"
+  INVENTREE_USE_X_FORWARDED_PROTO: "True"
+  # The setup step applies database changes, once, before the server starts.
+  INVENTREE_AUTO_UPDATE: "False"
+  INVENTREE_SECRET_KEY: ${SECRET_KEY}
+  INVENTREE_ADMIN_USER: admin
+  INVENTREE_ADMIN_EMAIL: ${ADMIN_EMAIL}
+  INVENTREE_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+  INVENTREE_DB_ENGINE: postgresql
+  INVENTREE_DB_HOST: db
+  INVENTREE_DB_PORT: "5432"
+  INVENTREE_DB_NAME: inventree
+  INVENTREE_DB_USER: inventree
+  INVENTREE_DB_PASSWORD: ${DB_PASSWORD}
+  INVENTREE_CACHE_HOST: cache
+  INVENTREE_CACHE_PORT: "6379"
+  INVENTREE_LOG_LEVEL: WARNING
+  INVENTREE_TIMEZONE: ${TIME_ZONE}
+  # Email (empty: not set up): notifications, password resets.
+  INVENTREE_EMAIL_HOST: ${SMTP_HOST}
+  INVENTREE_EMAIL_PORT: ${SMTP_PORT}
+  INVENTREE_EMAIL_TLS: ${SMTP_STARTTLS}
+  INVENTREE_EMAIL_SSL: ${SMTP_TLS}
+  INVENTREE_EMAIL_USERNAME: ${SMTP_USER}
+  INVENTREE_EMAIL_PASSWORD: ${SMTP_PASSWORD}
+  INVENTREE_EMAIL_SENDER: ${MAIL_FROM}
+services:
+  # Runs once, on install and on each update, before the server starts:
+  # database changes, and on install the admin account (from the
+  # INVENTREE_ADMIN_* values). On an update the admin is left as it is.
+  setup:
+    image: inventree/inventree:1.7.4
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - >-
+        if [ "$$INSTALL_EVENT" = update ]; then
+        unset INVENTREE_ADMIN_USER INVENTREE_ADMIN_EMAIL INVENTREE_ADMIN_PASSWORD;
+        fi; exec invoke migrate
+    environment:
+      <<: *inventree-env
+      INSTALL_EVENT: ${INSTALL_EVENT}
+    deploy: { resources: { limits: { cpus: "1", memory: 1G } } }
+    depends_on: [db, cache]
+  inventree:
+    image: inventree/inventree:1.7.4
+    # Static files, then the web server (the database is the setup step's).
+    command:
+      - sh
+      - -c
+      - >-
+        invoke static && exec gunicorn -c ./gunicorn.conf.py
+        InvenTree.wsgi -b 0.0.0.0:8000 --chdir
+        "$$INVENTREE_BACKEND_DIR/InvenTree"
+    environment:
+      <<: *inventree-env
+      INVENTREE_GUNICORN_WORKERS: "2"
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/api/system/health/"]
+    volumes: [inventree-data:/home/inventree/data]
+    deploy: { resources: { limits: { cpus: "1", memory: 2G } } }
+    depends_on:
+      db: { condition: service_started }
+      cache: { condition: service_started }
+      setup: { condition: service_completed_successfully }
+  worker:
+    image: inventree/inventree:1.7.4
+    # A background worker: it waits for the server, then processes tasks.
+    command:
+      - sh
+      - -c
+      - until invoke server-health --address http://inventree:8000 >/dev/null
+        2>&1; do sleep 5; done; exec invoke worker
+    environment:
+      <<: *inventree-env
+      INVENTREE_BACKGROUND_WORKERS: "2"
+    # Two background processes: one peaked at 1.2 GiB importing and exporting, and was restarted at 1 GiB.
+    deploy: { resources: { limits: { cpus: "1", memory: 2G } } }
+    depends_on: [inventree]
+  db:
+    image: postgres:17.9-alpine
+    environment:
+      POSTGRES_USER: inventree
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: inventree
+      PGDATA: /var/lib/postgresql/data/pgdata
+    expose: ["5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
+  cache:
+    image: redis:8.12.0-alpine
+    command: redis-server --save "" --appendonly no --maxmemory 192mb
+      --maxmemory-policy allkeys-lru
+    expose: ["6379"]
+    deploy: { resources: { limits: { cpus: "0.25", memory: 256M } } }
+volumes:
+  inventree-data: {}
+  db-data: {}

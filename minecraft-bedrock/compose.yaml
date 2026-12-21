@@ -1,0 +1,21 @@
+services:
+  bedrock:
+    image: itzg/minecraft-bedrock-server:2026.12.0
+    environment:
+      EULA: ${EULA}
+      SERVER_NAME: ${SERVER_NAME}
+      GAMEMODE: ${GAMEMODE}
+      DIFFICULTY: ${DIFFICULTY}
+      MAX_PLAYERS: ${MAX_PLAYERS}
+      # Newer servers default to NetherNet (a TCP handshake, then a range of UDP
+      # ports per player); RakNet, Bedrock's UDP transport, needs only this one port.
+      TRANSPORT: raknet
+      # Newer servers turn the allow list on with nobody on it, which turns every
+      # player away: anyone with the address may join.
+      ALLOW_LIST: "false"
+    # Bedrock speaks UDP, reached on its own port.
+    ports: ["19132:19132/udp"]
+    volumes: [world:/data]
+    deploy: { resources: { limits: { cpus: "1", memory: 1G } } }
+volumes:
+  world: {}

@@ -1,0 +1,40 @@
+services:
+  wordpress:
+    image: wordpress:6.9.4-apache
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+    # PHP's own limits (2 MB uploads) are too small for themes, plugins and media.
+    configs:
+      - source: php_limits
+        target: /usr/local/etc/php/conf.d/limits.ini
+    ports: ["80:80"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:80/"]
+    volumes: [wordpress-data:/var/www/html]
+    deploy: { resources: { limits: { cpus: "1", memory: 1G } } }
+    depends_on: [db]
+  db:
+    image: mariadb:11.8.9
+    # The data lives in a folder of the volume (a new volume isn't always empty).
+    command: [mariadbd, --datadir=/var/lib/mysql/data]
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    expose: ["3306"]
+    volumes: [db-data:/var/lib/mysql]
+    deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
+configs:
+  php_limits:
+    content: |
+      upload_max_filesize = 128M
+      post_max_size = 128M
+      memory_limit = 256M
+      max_execution_time = 300
+volumes:
+  wordpress-data: {}
+  db-data: {}

@@ -1,0 +1,31 @@
+$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+name: Odoo
+description: Business software in one place for stock, sales, invoices, customers (CRM), accounting and more. Turn on only the apps you need.
+category: Business
+tags: [inventory, stock, crm, erp, invoicing, accounting, sales, purchasing, point of sale]
+icon: icon.svg
+website: https://www.odoo.com
+docs: https://www.odoo.com/documentation/
+backup:
+  # Every database (Odoo makes one per company you create), with an end mark the import checks.
+  db:
+    export:
+      run: |
+        set -e
+        pg_dumpall -U "$POSTGRES_USER" --no-role-passwords
+        echo "select 'demera-export-complete';"
+    import:
+      run: |
+        set -e
+        u="$POSTGRES_USER"
+        psql -U "$u" -d template1 -Atc "select datname from pg_database where not datistemplate" | while IFS= read -r db; do
+          psql -U "$u" -d template1 -qc "drop database \"$db\" with (force)"
+        done
+        psql -U "$u" -d template1 -qc "create database postgres"
+        # Its own role exists already (the export creates it): that one statement is left out, so any
+        # other error stops the import (ON_ERROR_STOP) instead of being passed over.
+        out=$(grep -v -x -e "CREATE ROLE $u;" -e "CREATE ROLE \"$u\";" | psql -U "$u" -d template1 -v ON_ERROR_STOP=1 -qAt)
+        case "$out" in
+          *demera-export-complete) ;;
+          *) echo "The export ended early: it was not all put back." >&2; exit 1 ;;
+        esac

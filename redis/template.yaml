@@ -1,0 +1,8 @@
+$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+name: Redis
+description: A very fast store for caches, queues and sessions that your own apps use. Other services in the same environment connect to it; it isn't reachable from the internet.
+category: Databases
+tags: [cache, redis, key value store, queue, sessions, valkey]
+icon: icon.svg
+website: https://redis.io
+docs: https://redis.io/docs/
