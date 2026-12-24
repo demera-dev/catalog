@@ -34,7 +34,6 @@ export default function deploy(ctx: Ctx) {
   return {
     env: [
       { key: 'APP_URL', value: ctx.services.gitea.public?.url ?? ctx.services.gitea.internal.url ?? '', replace: true },
-      { key: 'APP_HOST', value: ctx.services.gitea.public?.host ?? ctx.services.gitea.internal.host, replace: true },
       { key: 'SECRET_KEY', value: password(64), secret: true },
       { key: 'INTERNAL_TOKEN', value: password(64), secret: true },
       { key: 'DB_PASSWORD', value: password(32), secret: true },

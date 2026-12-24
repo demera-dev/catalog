@@ -1,6 +1,6 @@
 services:
   wordpress:
-    image: wordpress:6.9.4-apache
+    image: wordpress:7.2.0-apache
     environment:
       WORDPRESS_DB_HOST: db:3306
       WORDPRESS_DB_NAME: wordpress
@@ -17,7 +17,7 @@ services:
     deploy: { resources: { limits: { cpus: "1", memory: 1G } } }
     depends_on: [db]
   db:
-    image: mariadb:11.8.9
+    image: mariadb:11.8.10
     # The data lives in a folder of the volume (a new volume isn't always empty).
     command: [mariadbd, --datadir=/var/lib/mysql/data]
     environment:

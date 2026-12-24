@@ -13,6 +13,7 @@ const connection = {
   user: env.database__connection__user,
   password: env.database__connection__password,
   database: env.database__connection__database,
+  allowPublicKeyRetrieval: true,
 }
 
 async function main() {

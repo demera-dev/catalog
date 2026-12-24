@@ -1,6 +1,6 @@
 services:
   vaultwarden:
-    image: vaultwarden/server:1.37.5
+    image: vaultwarden/server:1.38.0
     # Vaultwarden reads its mail settings only when they are set: empty ones
     # (email not set up) are left out, then the image's own start.
     command:

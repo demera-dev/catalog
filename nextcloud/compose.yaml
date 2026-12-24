@@ -1,6 +1,6 @@
 services:
   nextcloud:
-    image: nextcloud:35.0.3-apache
+    image: nextcloud:35.0.4-apache
     # At each start, before Apache: the names it answers to are set again (the
     # image sets them only when it first installs), so they follow it being made
     # public or private, and background jobs run every 5 minutes by cron (the
@@ -60,7 +60,7 @@ services:
     deploy: { resources: { limits: { cpus: "1", memory: 2G } } }
     depends_on: [db, cache]
   db:
-    image: postgres:17.9-alpine
+    image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: nextcloud
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -70,7 +70,7 @@ services:
     volumes: [db-data:/var/lib/postgresql/data]
     deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
   cache:
-    image: redis:8.12.0-alpine
+    image: redis:8.12.2-alpine
     # The password comes from the variable, not the command line. A cache only:
     # nothing is kept on disk.
     command:

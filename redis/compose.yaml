@@ -1,6 +1,6 @@
 services:
   redis:
-    image: redis:8.12.0-alpine
+    image: redis:8.12.2-alpine
     # The password comes from the variable, not the service's command line.
     # Redis stays root inside its sandbox: the image would switch to its own
     # user only after fixing the volume's owner, which it skips on a volume

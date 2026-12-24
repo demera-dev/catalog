@@ -1,6 +1,6 @@
 services:
   n8n:
-    image: n8nio/n8n:3.4.0
+    image: n8nio/n8n:3.7.6
     environment:
       N8N_HOST: ${APP_HOST}
       N8N_PROTOCOL: https
@@ -43,7 +43,7 @@ services:
     depends_on: [db]
   # Runs Code nodes (JavaScript and Python) for n8n; its version is always n8n's.
   runners:
-    image: n8nio/runners:3.4.0
+    image: n8nio/runners:3.7.6
     environment:
       N8N_RUNNERS_TASK_BROKER_URI: http://n8n:5679
       N8N_RUNNERS_AUTH_TOKEN: ${RUNNERS_TOKEN}
@@ -51,7 +51,7 @@ services:
     deploy: { resources: { limits: { cpus: "1", memory: 1G } } }
     depends_on: [n8n]
   db:
-    image: postgres:17.9-alpine
+    image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: n8n
       POSTGRES_PASSWORD: ${DB_PASSWORD}
