@@ -33,7 +33,7 @@ services:
   # database changes, and on install the admin account (from the
   # INVENTREE_ADMIN_* values). On an update the admin is left as it is.
   setup:
-    image: inventree/inventree:1.7.4
+    image: inventree/inventree:1.7.8
     restart: "no"
     command:
       - sh
@@ -48,7 +48,7 @@ services:
     deploy: { resources: { limits: { cpus: "1", memory: 1G } } }
     depends_on: [db, cache]
   inventree:
-    image: inventree/inventree:1.7.4
+    image: inventree/inventree:1.7.8
     # Static files, then the web server (the database is the setup step's).
     command:
       - sh
@@ -70,7 +70,7 @@ services:
       cache: { condition: service_started }
       setup: { condition: service_completed_successfully }
   worker:
-    image: inventree/inventree:1.7.4
+    image: inventree/inventree:1.7.8
     # A background worker: it waits for the server, then processes tasks.
     command:
       - sh
@@ -84,7 +84,7 @@ services:
     deploy: { resources: { limits: { cpus: "1", memory: 2G } } }
     depends_on: [inventree]
   db:
-    image: postgres:17.9-alpine
+    image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: inventree
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -94,7 +94,7 @@ services:
     volumes: [db-data:/var/lib/postgresql/data]
     deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
   cache:
-    image: redis:8.12.0-alpine
+    image: redis:8.12.2-alpine
     command: redis-server --save "" --appendonly no --maxmemory 192mb
       --maxmemory-policy allkeys-lru
     expose: ["6379"]

@@ -37,7 +37,7 @@ services:
     deploy: { resources: { limits: { cpus: "1", memory: 1G } } }
     depends_on: [db, clickhouse]
   db:
-    image: postgres:17.9-alpine
+    image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: plausible
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -47,7 +47,7 @@ services:
     volumes: [db-data:/var/lib/postgresql/data]
     deploy: { resources: { limits: { cpus: "0.5", memory: 512M } } }
   clickhouse:
-    image: clickhouse/clickhouse-server:26.9.9.28-alpine
+    image: clickhouse/clickhouse-server:26.12.5.12-alpine
     # Plausible's settings for a small server (its compose file mounts them as
     # files): fewer logs, less memory. Written at each start, then the image's
     # own entrypoint. ClickHouse checks a checksum of its own machine code in

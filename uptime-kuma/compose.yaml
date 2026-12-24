@@ -27,7 +27,7 @@ services:
   # MariaDB, when chosen (the default): Uptime Kuma's choice for many monitors
   # and long histories.
   db:
-    image: mariadb:11.8.9
+    image: mariadb:11.8.10
     profiles: [mariadb]
     # The data lives in a folder of the volume (a new volume isn't always empty).
     command: [mariadbd, --datadir=/var/lib/mysql/data]

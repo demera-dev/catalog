@@ -1,6 +1,6 @@
 services:
   odoo:
-    image: odoo:19.0-20261123
+    image: odoo:19.0-20261215
     # A config file with the master password, written at each start; the
     # database settings are given on the command line.
     command:
@@ -22,7 +22,7 @@ services:
     deploy: { resources: { limits: { cpus: "1", memory: 2G } } }
     depends_on: [db]
   db:
-    image: postgres:17.9-alpine
+    image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: odoo
       POSTGRES_PASSWORD: ${DB_PASSWORD}

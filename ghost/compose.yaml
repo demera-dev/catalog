@@ -1,6 +1,6 @@
 services:
   ghost:
-    image: ghost:6.79.0
+    image: ghost:6.85.0
     # Ghost reads its mail settings only when they are set: empty ones (email
     # not set up) are left out. before-start.js waits for the database and
     # releases a migration lock an interrupted start left; then the image's
@@ -27,6 +27,8 @@ services:
       database__connection__user: ghost
       database__connection__password: ${DB_PASSWORD}
       database__connection__database: ghost
+      # Newer Ghosts ask before fetching MySQL's sign-in key over the private network between the two.
+      database__connection__allowPublicKeyRetrieval: "true"
       # Signing in from a new device asks for a code by email: on only once email is set up.
       security__staffDeviceVerification: ${STAFF_DEVICE_VERIFICATION}
       mail__transport: SMTP
@@ -44,7 +46,7 @@ services:
     deploy: { resources: { limits: { cpus: "1", memory: 1G } } }
     depends_on: [db]
   db:
-    image: mysql:8.4.9
+    image: mysql:8.4.13
     # The data lives in a folder of the volume (a new volume isn't always empty).
     command: [mysqld, --datadir=/var/lib/mysql/data]
     environment:
