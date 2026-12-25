@@ -1,4 +1,4 @@
-$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+$schema: https://raw.githubusercontent.com/demera-dev/cloud/main/console/schemas/template.v1.json
 name: Uptime Kuma
 description: Watches your websites and services around the clock and tells you (email, Slack, Telegram and more) the moment one goes down.
 category: Monitoring

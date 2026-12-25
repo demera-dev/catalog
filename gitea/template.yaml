@@ -1,4 +1,4 @@
-$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+$schema: https://raw.githubusercontent.com/demera-dev/cloud/main/console/schemas/template.v1.json
 name: Gitea
 description: Your own place for code - Git repositories, issues, pull requests, code review, packages and a wiki, like a small GitHub.
 category: Developer

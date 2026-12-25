@@ -1,4 +1,4 @@
-$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+$schema: https://raw.githubusercontent.com/demera-dev/cloud/main/console/schemas/template.v1.json
 name: Mattermost
 description: Team chat with channels, direct messages, threads, calls and file sharing - like Slack, on your own server.
 category: Communication

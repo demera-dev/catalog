@@ -1,6 +1,6 @@
 # Demera catalog
 
-The apps people can install from [Demera](https://github.com/eyueldk-labs)'s catalog: one folder per app.
+The apps people can install from [Demera](https://github.com/demera-dev)'s catalog: one folder per app.
 
 Each folder holds a plain Docker Compose file, `compose.yaml`, and what Demera needs to offer it in its catalog. The folder's name is the app's name, and Demera addresses it as `demera/<folder>`, for example `demera/gitea`.
 
