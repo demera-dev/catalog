@@ -1,4 +1,4 @@
-$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+$schema: https://raw.githubusercontent.com/demera-dev/cloud/main/console/schemas/template.v1.json
 name: Plausible
 description: Simple website statistics - visitors, pages, where they come from - without cookies or tracking people. A privacy-friendly Google Analytics.
 category: Analytics

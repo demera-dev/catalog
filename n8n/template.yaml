@@ -1,4 +1,4 @@
-$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+$schema: https://raw.githubusercontent.com/demera-dev/cloud/main/console/schemas/template.v1.json
 name: n8n
 description: Connects your apps and automates the busywork - when something happens in one tool, n8n does the next steps in others, with a visual editor.
 category: Automation

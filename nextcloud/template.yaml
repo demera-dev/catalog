@@ -1,4 +1,4 @@
-$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+$schema: https://raw.githubusercontent.com/demera-dev/cloud/main/console/schemas/template.v1.json
 name: Nextcloud
 description: Your own place for files, photos, calendars and contacts, shared with your team and synced to computers and phones.
 category: Files

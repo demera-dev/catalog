@@ -1,4 +1,4 @@
-$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+$schema: https://raw.githubusercontent.com/demera-dev/cloud/main/console/schemas/template.v1.json
 name: InvenTree
 description: Keeps track of parts and stock - where things are, how many you have, what to reorder, suppliers, purchase orders and builds.
 category: Business

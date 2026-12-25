@@ -1,4 +1,4 @@
-$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+$schema: https://raw.githubusercontent.com/demera-dev/cloud/main/console/schemas/template.v1.json
 name: Paperless-ngx
 description: Turns your paper and PDF documents into a searchable archive. Scan or upload letters, invoices and receipts; it reads them and sorts them for you.
 category: Files

@@ -1,4 +1,4 @@
-$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+$schema: https://raw.githubusercontent.com/demera-dev/cloud/main/console/schemas/template.v1.json
 name: Vaultwarden
 description: A password manager for you, your family or your team. Works with the Bitwarden apps and browser extensions.
 category: Security

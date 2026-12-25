@@ -1,4 +1,4 @@
-$schema: https://raw.githubusercontent.com/eyueldk-labs/demera/main/console/schemas/template.v1.json
+$schema: https://raw.githubusercontent.com/demera-dev/cloud/main/console/schemas/template.v1.json
 name: Redis
 description: A very fast store for caches, queues and sessions that your own apps use. Other services in the same environment connect to it; it isn't reachable from the internet.
 category: Databases
