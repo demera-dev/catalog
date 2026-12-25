@@ -68,7 +68,7 @@ services:
   # Turns office documents and emails into PDFs (Paperless's own settings: no
   # JavaScript, and only its own temporary files).
   gotenberg:
-    image: gotenberg/gotenberg:8.40.0
+    image: gotenberg/gotenberg:9.16.0
     profiles: [office]
     command:
       - gotenberg
