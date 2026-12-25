@@ -1,0 +1,26 @@
+# Dependabot version updates for the images in every app's compose.yaml.
+# Weekly, minor and patch grouped (majors open their own PRs), 7-day cooldown, a low PR limit.
+version: 2
+updates:
+- package-ecosystem: docker-compose
+  directories:
+  - /*
+  schedule:
+    interval: weekly
+  cooldown:
+    default-days: 7
+  open-pull-requests-limit: 5
+  groups:
+    minor-and-patch:
+      update-types:
+      - minor
+      - patch
+  # A new major of a database can't open the data an older one wrote,
+  # so an installed app would stop starting. Those are moved by hand.
+  ignore:
+  - dependency-name: postgres
+    update-types: [version-update:semver-major]
+  - dependency-name: mariadb
+    update-types: [version-update:semver-major]
+  - dependency-name: mysql
+    update-types: [version-update:semver-major]
